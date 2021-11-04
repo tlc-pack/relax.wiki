@@ -1,8 +1,1 @@
-Welcome to the relax wiki!
-
-
-```python
-
-def fn():
-    pass
-```
+Welcome to the Relax wiki!
