@@ -118,8 +118,8 @@ We can enhance the generated tir and `call_dps`, to generate the following code 
 ```python
 @T.func
 def ewise_fun(A, B, m: T.int64):
-		n = tir.var("n")
-	  A = T.match_buffer(a, (n, 2*floordiv(m, 2)))
+    n = tir.var("n")
+    A = T.match_buffer(a, (n, 2*floordiv(m, 2)))
     B = T.match_buffer(b, (n, 2*floordiv(m, 2)))
     with T.block([n, 2 * 2*floordiv(m, 2)]) as [i, j]:
         B[i, j] = A[i, j] * 2.0
@@ -132,9 +132,9 @@ Note that packed_func and tir function already allows passing additional integer
 
 ```python
 def call_dps(shape, lowlevel_func, inputs, symbolic_var_tuple):
-		out = alloc_tensor(shape)
-		lowlevel_func(*inputs, out, *symbolic_var_tuple)
-		return out
+    out = alloc_tensor(shape)
+    lowlevel_func(*inputs, out, *symbolic_var_tuple)
+    return out
 ```
 
 A separate symbolic_var_tuple is needed mainly because we needed because:
