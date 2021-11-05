@@ -98,9 +98,9 @@ If we simply follow the above algorithm, the generated call dps can be shown as 
 ```python
 @T.func
 def ewise_fun(A, B):
-		n = tir.var("n")
-		m = tir.var("m")
-	  A = T.match_buffer(a, (n, 2*floordiv(m, 2)))
+    n = tir.var("n")
+    m = tir.var("m")
+    A = T.match_buffer(a, (n, 2*floordiv(m, 2)))
     B = T.match_buffer(b, (n, 2*floordiv(m, 2)))
     with T.block([n, 2 * 2*floordiv(m, 2)]) as [i, j]:
         B[i, j] = A[i, j] * 2.0
