@@ -70,7 +70,7 @@ class ExternFunc(BaseFunc):
 
 Let's take the following relax program as an example, `relax_func` contains a `SeqExpr`, the `SeqExpr` contains a `DataflowBlock` (with 2 `VarBinding`) and a `BindingBlock` with one `VarBinding`.
 ```python
-from tvm.script relax as R
+from tvm.script import relax as R
 
 @R.func
 def relax_func(x: R.Tensor[(n, k), "f32"], w: R.Tensor[(k, m), "f32"]):
