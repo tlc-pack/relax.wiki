@@ -136,7 +136,7 @@ After we obtained the symbolic integers such as n and m. We can recompose them t
 
 Importantly, because shape is now part of the value happens during computation. Compile time shape inference can be viewed as compile-time constant folding (or partial evaluation) on operations that happens with regard to shape. There are a few ways for the program to express shape computations:
 
-- W1: Symbolic shape propagation. A shape can be destructed into symbolic integers (n or m in the above program) and we can then use expression of symbolic integers(`n*4`) to represent shape calculation. Notably, static shape is a special case of (constant symbolic) integers. The symbolic integer can then recompose to form a shape shape value(e.g. `(n* 4, )` ).
+- W1: Symbolic shape propagation. A shape can be destructed into symbolic integers (n or m in the above program) and we can then use expression of symbolic integers(`n*4`) to represent shape calculation. Notably, static shape is a special case of (constant symbolic) integers. The symbolic integer can then recompose to form a shape value(e.g. `(n* 4, )` ).
 - W2: Opaque shape function calls. We can also implement opaque shape functions (myshape_func). These opaque shape functions are useful fallbacks to quickly hack up a runtime shape function.
 - W3: For data-dependent shape(unique), we will simply defer to a runtime call `f(inputs)->output` that takes the input Tensor, allocates and return the output tensor. We can then fetch the shape of `lv5` from the Tensor value by `match_shape` construct.
 
@@ -268,8 +268,4 @@ def fn(x: R.Tensor["(n, m)", "f32"]):
     return y
 ```
 
-We can also declare n, m in the global scope(however that polutes the global scope and may not be desirable. Similarly, we might need to use `"_"` in the place of `_` for unknown shapes if we do not declare it and want pylint check to pass.
-
-## More discussions in QA Form
-
-TBD
+We can also declare n, m in the global scope(however that pollutes the global scope and may not be desirable. Similarly, we might need to use `"_"` in the place of `_` for unknown shapes if we do not declare it and want pylint check to pass.
