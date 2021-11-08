@@ -1,6 +1,6 @@
 # Relax AST Design
 
-**Authors: OctoML Relax Working Group**
+**Authors(alphabetical): Tianqi Chen, Altan Haan, Ziheng Jiang, Yuchen Jin, Tristan Konolige, Lily Orth-Smith, Michalis Papadimitriou, Jared Roesch, Junru Shao, Mark Shields**
 
 This doc is meant to serve as a design overview of the Relax AST. For a broad background of Relax, please refer to [Relax Architecture Overview](https://github.com/octoml/relax/wiki/Relax-Architecture-Overview).
 
