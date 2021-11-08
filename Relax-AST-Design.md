@@ -1,6 +1,6 @@
 # Relax AST Design
 
-**Authors(alphabetical): @altanh, @electriclilies, @jroesch, @junrushao1994, @mbs-octoml, @mikepapadim, @tkonolige, @tqchen, @YuchenJin, @ZihengJiang**
+**Authors(alphabetical): [@altanh](https://github.com/altanh), [@electriclilies](https://github.com/electriclilies), [@jroesch](https://github.com/jroesch), [@junrushao1994](https://github.com/junrushao1994), [@mbs-octoml](https://github.com/mbs-octoml), [@mikepapadim](https://github.com/mikepapadim), [@tkonolige](https://github.com/tkonolige), [@tqchen](https://github.com/tqchen), [@YuchenJin](https://github.com/YuchenJin), [@ZihengJiang](https://github.com/ZihengJiang)**
 
 This doc is meant to serve as a design overview of the Relax AST. For a broad background of Relax, please refer to [Relax Architecture Overview](https://github.com/octoml/relax/wiki/Relax-Architecture-Overview).
 
