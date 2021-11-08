@@ -18,21 +18,21 @@ from tvm.script import tir as T, relax as R
 
 @tvm.script.ir_module
 class MyIRModule:
-@T.prim_func
+    @T.prim_func
     def tirexp(a: ty.handle, b: ty.handle):
         n1, m1 = T.var("n1"), T.var("m1")
 	X = T.match_buffer(x, (n1, m1))
 	Y = T.match_buffer(y, (n1, m1))
 	with T.block(n1, m1) as i, j:
 	    Y[i, j] = T.exp(X[i, j])
-@R.func
-def myfunc(x: Tensor[(n, m)]):
-    with R.dataflow() as df:
-	lv0: Tensor[(n, m)] = R.call_dps((n, m), tirexp, [x])
-	gv0: Tensor[(m*n,)] = R.call_dps((m*n,), "flatten", [lv0])
-	R.outputs(gv0)
+    @R.func
+    def myfunc(x: Tensor[(n, m)]):
+        with R.dataflow():
+	    lv0: Tensor[(n, m)] = R.call_dps((n, m), tirexp, [x])
+	    gv0: Tensor[(m*n,)] = R.call_dps((m*n,), "flatten", [lv0])
+	    R.outputs(gv0)
 
-    return gv0
+        return gv0
 ```
 
 We introduced a new intrinsic `relax.call_dps` in relax, and use it to construct program. This `CallDPS` form program has the following properties:
