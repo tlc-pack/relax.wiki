@@ -1,6 +1,6 @@
 # Relax Architecture Overview
 
-**Authors(alphabetical): Tianqi Chen, Altan Haan, Ziheng Jiang, Yuchen Jin, Tristan Konolige, Lily Orth-Smith, Michalis Papadimitriou, Jared Roesch, Junru Shao, Mark Shields**
+**Authors(alphabetical): @altanh, @electriclilies, @jroesch, @junrushao1994, @mbs-octoml, @mikepapadim, @tkonolige, @tqchen, @YuchenJin, @ZihengJiang**
 
 This doc is meant to serve as a high-level design overview of key elements in the relax design. Relax is the codename for us to evolve the design of high-level IR. The main goal of the doc is to provide a concise but clear summary of **key motivations and design points** without getting into low-level architecture dependent details and advanced topics. 
 
