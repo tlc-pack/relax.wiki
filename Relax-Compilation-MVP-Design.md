@@ -1,6 +1,6 @@
 # Relax Compilation MVP Design
 
-**Authors(alphabetical): Tianqi Chen, Altan Haan, Ziheng Jiang, Yuchen Jin**
+**Authors(alphabetical): @altanh, @tqchen, @ZihengJiang, @YuchenJin**
 
 ## Key Goals
 
