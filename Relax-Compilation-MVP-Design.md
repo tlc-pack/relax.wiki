@@ -2,7 +2,7 @@
 
 **Authors(alphabetical): Tianqi Chen, Altan Haan, Ziheng Jiang, Yuchen Jin**
 
-## Goal
+## Key Goals
 
 - Compile Relax program to a format that VM can execute
 - A multi-stage compilation pipeline that enables composable compilation transformations
@@ -10,7 +10,7 @@
     - Users might run part of the program with third-party libraries such as cudnn. We need to be capable to optimize the left part.
     
 
-### Example Relax Program
+## Example Relax Program
 Let's take compiling the following simple Relax program as a running example.
 ```python
 import tvm.script
@@ -36,15 +36,15 @@ def myfunc(x: Tensor[(n, m)]):
 ```
 
 We introduced a new intrinsic `relax.call_dps` in relax, and use it to construct program. This `CallDPS` form program has the following properties:
-- No side effects.
-- With shape annotation.
+- No side effect
+- With shape annotation
 - Core expression: `call_dps(output_shape, func, [arg0, arg1, ...]) -> Expr`
     - This means that we take a function that is DPS (destination passing style), e.g., `mylog(in, out)`, and wrap it with a `call_dps` function, `call_dps(out_shape, mylog, in)` will return the output
     - `func`  can be a TIR function or a packed function
 
 For a more detailed introduction of `CallDPS`, please refer to [Relax Architecture Overview](https://github.com/octoml/relax/wiki/Relax-Architecture-Overview).
 
-### Challenges of lowering this program to VM instructions
+## Challenges of lowering this program to VM instructions
 
 - C0: Every `call_dps` needs to be lowered (relax VM only supports `call` instruction to call a packed function directly)
     → We need to insert explicit output memory allocation with memory planning
@@ -52,9 +52,9 @@ For a more detailed introduction of `CallDPS`, please refer to [Relax Architectu
 - C1: The symbolic shape `n` and `m` are not something that the runtime can represent (the relax VM only supports `NDArray` and `ShapeTuple` runtime data structures)
     → We need to use the heap in the VM to do shape calculations
 
-### First, to address C0, we lower `call_dps` to explicit memory allocation form
+## First, to address C0, we lower `call_dps` to explicit memory allocation form
 
-A explicit memory form program has the following properties:
+An explicit memory form program has the following properties:
 
 - Explicitly allocate and kill storage and tensors
 - Has side effect
@@ -101,7 +101,7 @@ def myfunc(x):
     return tensor1
 ```
 
-### Next, to address C1, we do the shape lowering via heap manipulation
+## Next, to address C1, we do the shape lowering via VM heap manipulation
 
 - Three intrinsics/builtin-functions:
     - `relax.vm.builtin.alloc_heap(size) -> heap`:
@@ -146,7 +146,7 @@ def myfunc(x):
     return gv1
 ```
 
-### Relax Compilation and Build Workflow
+## Relax Compilation and Build Workflow
 
 The four lowering passes in `vm.build(ir_mod, target)` ([https://github.com/octoml/relax/blob/relax/python/tvm/relax/vm.py#L138](https://github.com/octoml/relax/blob/relax/python/tvm/relax/vm.py#L138)) map to the multi-stage pipeline described above. 
 
