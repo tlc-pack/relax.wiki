@@ -1,8 +1,8 @@
 # Relax Architecture Overview
 
-**Authors: OctoML Relax Working Group**
+**Authors(alphabetical): Tianqi Chen, Altan Haan, Ziheng Jiang, Yuchen Jin, Tristan Konolige, Lily Orth-Smith, Michalis Papadimitriou, Jared Roesch, Junru Shao, Mark Shields**
 
-This doc is meant to serve as a high level design overview of key elements in the relax design. Relax is the codename for us to evolve the design of high-level IR. The main goal of the doc is to provide a concise but clear summary of **key motivations and design points** without getting into low-level architecture dependent details and advanced topics. 
+This doc is meant to serve as a high-level design overview of key elements in the relax design. Relax is the codename for us to evolve the design of high-level IR. The main goal of the doc is to provide a concise but clear summary of **key motivations and design points** without getting into low-level architecture dependent details and advanced topics. 
 
 It is intended to be used as a first doc to understand relax from an architecture level. Please also refer to other design docs (TODO: link) for details on specific aspects.
 
@@ -20,13 +20,13 @@ Specifically, we need to support dynamic shape workloads that are currently out 
 
 Most of the machine learning engineers are familiar with "computational graph" and its optimizations under the assumption that every operation in the graph has no side effect. While such optimization is useful for a majority of the programs. As we start to work with random numbers, states and weight updates, we also need to be able to represent programs that contain more complex semantics, such as control, inplace updates and side effects.
 
-Additionally, some advanced optimizations could require us to work with mutations, such as inplace updates for scatter gather operations.
+Additionally, some advanced optimizations could require us to work with mutations, such as inplace updates for scatter-gather operations.
 
 We need to find a way to enable most people to write computational graph optimizations, while still being able to represent these advanced semantics.
 
-### G2: Unify the abstraction for cross layer optimizations
+### G2: Unify the abstraction for cross-layer optimizations
 
-Right now TVM contains a clear boundary between abstractions. Relay to TIR lowering is done in a single shot translation fashion.  However, we start to see a strong need of performing optimizations across the layers. For example, ideally the automation decisions in TensorIR should inform fusion and layout decisions at the high-level. This needs comes up in our applications of TensorCore auto-scheduling as well as NPU related workloads.
+Right now TVM contains a clear boundary between abstractions. Relay to TIR lowering is done in a single shot translation fashion.  However, we start to see a strong need of performing optimizations across the layers. For example, ideally the automation decisions in TensorIR should inform fusion and layout decisions at the high-level. This need comes up in our applications of TensorCore auto-scheduling as well as NPU related workloads.
 
 ## Key Design Points
 
@@ -243,7 +243,7 @@ In some cases we might need to go out of the original strongly typed world of Te
 - Ability to support runtime objects that are not part of the type system(yet), for example, storage allocator, vm state.
 - Ability to express more flexible programs(like those in TorchScript) that do not have type information.
 
-We still encourage most of the code follow the strongly typed version, and will require explicit type casting to convert an object to Tensor before running operations(they turns into a runtime assertion and cast). Thanks to tvm's object system, we can easily support this feature in runtime.
+We still encourage most of the code to follow the strongly typed version, and will require explicit type casting to convert an object to Tensor before running operations(they turns into a runtime assertion and cast). Thanks to tvm's object system, we can easily support this feature in runtime.
 
 ### A1: Pythonic syntax
 
