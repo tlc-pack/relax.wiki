@@ -1,6 +1,6 @@
 # Relax Compilation MVP Design
 
-**Authors(alphabetical): @altanh, @tqchen, @ZihengJiang, @YuchenJin**
+**Authors(alphabetical): @altanh, @tqchen,  @YuchenJin, @ZihengJiang**
 
 ## Key Goals
 
