@@ -4,7 +4,7 @@
 
 This doc is meant to serve as a high-level design overview of key elements in the relax design. Relax is the codename for us to evolve the design of high-level IR. The main goal of the doc is to provide a concise but clear summary of **key motivations and design points** without getting into low-level architecture dependent details and advanced topics. 
 
-It is intended to be used as a first doc to understand relax from an architecture level. Please also refer to other design docs (TODO: link) for details on specific aspects.
+It is intended to be used as a first doc to understand relax from an architecture level. Please also refer to other design docs for details on specific aspects.
 
 ## Key Goals
 
@@ -152,7 +152,7 @@ Because we can now represent a mixed symbolic static shape in a tuple `(n, 4)`, 
 
 The final key design decision we made is to allow the high-level IR to be able to directly interact and call into lower-level TensorIR and PackedFunc. The TensorIR functions and many external libraries adopt a destination passing convention(we need to explicitly allocate the output and pass in as an argument to the function). We use **dps**(destination passing) to denote this convention. dps is very important in low-level ML optimizations as it allows us to globally allocate the intermediate storage in a single shot if possible, and executes the computation without active memory allocation.
 
-Calling a dps function means after the call, result is passed back via the function arguments (e.g., *result* in the example below) instead of the return value of a function.
+Calling a dps function means after the call, the result is passed back via the function arguments (e.g., *result* in the example below) instead of the return value of a function.
 
 ```cpp
 // not destination passing
