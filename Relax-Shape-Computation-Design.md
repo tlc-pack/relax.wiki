@@ -1,5 +1,7 @@
 # Relax Shape Computation Design
 
+**Authors(alphabetical): [@altanh](https://github.com/altanh), [@electriclilies](https://github.com/electriclilies), [@jroesch](https://github.com/jroesch), [@junrushao1994](https://github.com/junrushao1994), [@mbs-octoml](https://github.com/mbs-octoml), [@mikepapadim](https://github.com/mikepapadim), [@tkonolige](https://github.com/tkonolige), [@tqchen](https://github.com/tqchen), [@YuchenJin](https://github.com/YuchenJin), [@ZihengJiang](https://github.com/ZihengJiang)**
+
 This document outlines the design of shape deduction and shape computation in Relax. For a broad background of Relax, please refer to [Relax Architecture Overview](https://github.com/octoml/relax/wiki/Relax-Architecture-Overview).
 
 ## Key goals
@@ -241,4 +243,4 @@ The above code shows a possible transformation that leverages more advanced shap
 
 ### A1: Bringing symbolic shape closer to Expr
 
-Right now symbolic shape sits on its own type and requires wrapping(ShapeExpr) to be used as relax.Expr. One question is whether or not do we need to open up the mix further. While it is worthwhile to consider such a move, doing so would bring more complexity(such as differentiating Tuple[Int] vs ShapeExpr) as well as bringing in complexities in the developer side (the ability to pattern match ShapeExpr for most common cases). As a result, we make the symbolic shape computation constrained at ShapeExpr for now. This is a point that can be revisited later.
+Right now symbolic shape sits on its own type and requires wrapping(`ShapeExpr`) to be used as relax.Expr. One question is whether or not do we need to open up the mix further. While it is worthwhile to consider such a move, doing so would bring more complexity(such as differentiating Tuple[Int] vs ShapeExpr) as well as bringing in complexities in the developer side (the ability to pattern match ShapeExpr for most common cases). As a result, we make the symbolic shape computation constrained at ShapeExpr for now. This is a point that can be revisited later.
