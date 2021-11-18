@@ -1,0 +1,44 @@
+# Relax development guidelines
+
+This doc is meant to serve as guidelines for Relax developers and reviewers, with a quick checklist to review for Relax related PRs.
+
+# Rationales
+
+Develop Relax on the following rationales:
+
+### R0: Solid foundation of common IR and infra
+
+Our goal is to build a solid foundation to enable more transformations on `IRModule=>IRModule` pattern. In order to do that, we need a solid and stable foundation of IR and a minimum but robust build pipeline that maps `IRModule=>runtime.Module`. This means we need to be extra careful in documenting, building common infrastructure for, and testing coverage of the common foundations. We should also continuously improve the foundation as we continue the development, by revisiting the implementations, adding regressions tests, and several rounds of reviews on key parts.
+
+### R1: Passes: tighten scope for focus, but always ensure correctness and clear boundary
+
+To make sure we stay focused and land the key items, we encourage tightening up the scope in development(e.g. not eyeing for a broad set of high-level operators). However, it is important to make sure that everything we check in is correct and can handle the general case.
+As an example, it is OK to check in a pass that only optimizes a dataflow block, when the shape is a known constant. However, the same pass must also not crash when we give it a function that contains symbolic shapes. Instead, it should simply do no-op (no transformation) in such cases.
+In certain cases where restrictions apply(e.g. EmitTE), we have a clear scope on what applies(need symbolic shape), known specific kinds of arguments. Bring out a clear error message with hints for other cases.
+
+### R2: Fallback to safety net when necessary
+
+While fixed rank, dynamic symbolic shape relation covers most of the use cases. Inevitably we also need to be able to cover general cases that may not fall into the category. It is important to establish a "safety net". In the case of Relax, a safety net is a general case that no shape computation is carried out. The support for no shape computation establishes a safety net that we can always fall back into. 
+Specifically, our safety net bypasses the destination passing style, and directly invokes a packed function that takes in a list of outputs and returns output objects. We should always leverage and support the safety net when we find it is impossible to do advanced symbolic deduction, instead of just error out. This is closely related to R1.
+
+
+# CheckList
+
+**C0. Example docs:** For APIs that are user-facing, always consider adding a code block example that shows input and output.
+
+**C1. Ensure test coverage:** write test cases that cover the possible aspects(note that not all may apply but worth going through the list). Per R1, we do not expect to make meaningful optimizations in all cases, but the pass should at least perform no-op in cases and not crash in cases that it does not handle:
+* Normal static shape usage
+* Mix of symbolic and static shape
+* Opaque shape expression
+* Data-dependent shape case
+* Regression test: every time we fail on an uncovered case, we add it to our unit tests
+
+**C2. Write unittest:** While it is tempting to always compile and run code, it is more efficient and effective to write unit tests for a pass. Use TVMScript or other means to build IRs before and after, and use structural equality assertion. When it is impossible to do so, build IRs before, run the transformation, and assert key invariants.
+
+**C3. Format the code:** run `./tests/lint/git-clang-format.sh` and `tests/lint/git-black.sh`
+
+**C4. Clear error message and TODO:** It is OK to check in passes that implement partial support and improve later. In this case, have a clear validation foundation to validate the pre-conditions, raise clear error messages and leave a TODO so we can come back and improve later.
+
+**C5. Summarize possible improvements on the foundation:** While it is hard to be perfect in the very beginning, it is important to summarize, articulate, and discuss solutions when we find places for improvement or fix in R0.
+
+**C6. Find a common pattern(lesson), add it to this list:** If we find other common patterns/lessons that we can learn from, add them to this list.
