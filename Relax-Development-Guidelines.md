@@ -37,7 +37,7 @@ Specifically, our safety net bypasses the destination passing style, and directl
 
 **C3. Format the code:** run `./tests/lint/git-clang-format.sh` and `tests/lint/git-black.sh`
 
-**C4. Clear error message and TODO:** It is OK to check in passes that implement partial support and improve later. In this case, have a clear validation foundation to validate the pre-conditions, raise clear error messages and leave a TODO so we can come back and improve later. When raising an error, add an `ErrorType` prefix (e.g. `ValueError`) to your error message to indicate specific type of error (more details please refer to [Error Handling Guide](https://tvm.apache.org/docs/contribute/error_handling.html)).
+**C4. Clear error message and TODO:** It is OK to check in passes that implement partial support and improve later. In this case, have a clear validation foundation to validate the pre-conditions, raise clear error messages and leave a TODO so we can come back and improve later. When raising an error, add an `ErrorType` prefix (e.g. `ValueError`) to your error message to indicate the specific type of error (more details please refer to [Error Handling Guide](https://tvm.apache.org/docs/contribute/error_handling.html)).
 
 **C5. Summarize possible improvements on the foundation:** While it is hard to be perfect in the very beginning, it is important to summarize, articulate, and discuss solutions when we find places for improvement or fix in R0.
 
