@@ -42,3 +42,10 @@ Specifically, our safety net bypasses the destination passing style, and directl
 **C5. Summarize possible improvements on the foundation:** While it is hard to be perfect in the very beginning, it is important to summarize, articulate, and discuss solutions when we find places for improvement or fix in R0.
 
 **C6. Find a common pattern(lesson), add it to this list:** If we find other common patterns/lessons that we can learn from, add them to this list.
+
+# RFC Phases
+**P1. Discussion phase:** During this phase, a proposal prefixed with [DISCUSS] can be submitted as an issue to the [issues page](https://github.com/tlc-pack/relax/issues). The author can send the issue link to the discord channel or add it to the online development meeting agenda to engage community discussion.
+
+**P2. Design doc phase:** After reaching consensus, the issue can be closed and developers are encouraged to write a design doc on the [wiki page](https://github.com/tlc-pack/relax/wiki).
+
+**P3. Pull request phase:** After or concurrent with P1, developers can submit a PR to implement the proposed idea.
