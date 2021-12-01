@@ -1,0 +1,1 @@
+Welcome to the Relax design docs! The design docs are organized on the sidebar.
