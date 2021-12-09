@@ -218,7 +218,7 @@ We use `R.call_packed` to indicate  a call to a packed function. From the ast's 
 Call(op=ExternFunc("my_packed_func"), *args)
 ```
 
-`R.call_packed` only served as a syntax sugar torepresent the above AST node. This allows us to unify all the calls. Notably, it also allows us to mix packed function and call_dps when necessary.
+`R.call_packed` only served as a syntax sugar to represent the above AST node. This allows us to unify all the calls. Notably, it also allows us to mix packed function and call_dps when necessary.
 
 ```python
 lv4: R.Tensor[lv3, "f32"] = R.call_dps(lv3, "custom_func", [lv1]) 
