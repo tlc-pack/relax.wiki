@@ -7,7 +7,7 @@
 - A flexible register-based VM to execute relax programs with dynamic shape and control flow.
 - Minimal instruction set:
     - **Call** packed function as its core instruction.
-    - Builtin standard library (e.g., `shape_of(tensor)` is one of the builtin packed functions to be invoked with the **Call** instruction to get the shape of a tensor).
+    - Builtin packed function library (e.g., `shape_of(tensor)` is one of the builtin packed functions to be invoked with the **Call** instruction to get the shape of a tensor).
 - Do shape calculations via shape heap (NDArray) manipulation.
     - Suppose Tensor A's shape is (m, n) at compile time, and in the relax program we want to compute (j, k) = (m+1, n+1). At runtime, A's shape will be stored in index 0 and index 1 of the shape heap via calling the vm builtin function `store_shape(A.shape)`. m+1 and n+1 will be computed by a TIR Primfunc generated in the shape lowering pass, and j and k will be stored at index 2 and 3 of the shape heap. Please refer to the shape lowering pass in [Relax Compilation MVP Design Doc](https://github.com/octoml/relax/wiki/Relax-Compilation-MVP-Design#next-to-address-c1-we-do-the-shape-lowering-via-vm-heap-manipulation) for more details.
 
@@ -167,7 +167,7 @@ Relax VM executable statistics:
 
 We also support dumping it back to python code so that user can hack it around easily:
 
-```
+```python
 # output of exec.aspython()
 ib = rx.ExecBuilder()
 with ib.function("func0", num_inputs=2):
@@ -230,18 +230,18 @@ ib = relax.ExecBuilder()
 shape = (32, 16)
 x = tvm.nd.array(np.random.rand(*shape))
 with ib.function("main", num_inputs=0):
-	# alloc a shape heap of size 2, and store it in r(0)
-	ib.emit_call("vm.builtin.alloc_shape_heap", args=[ib.imm(2)], dst=ib.r(0))
-  # get the shape of tensor x, and store the ShapeTuple to r(1)
-	ib.emit_call("vm.builtin.shape_of", args=[x], dst=ib.r(1))
-  # store the shape of x to index 0 and index 1 of the shape heap
-  # shape_heap[0] = 32, shape_heap[1] = 16
-	ib.emit_call("vm.builtin.store_shape", args=[ib.r(1), ib.r(0), ib.imm(0), ib.imm(1)])
-  # construct a ShapeTuple from the values in index 0 and index 1 of the shape heap
-	ib.emit_call("vm.builtin.load_shape", args=[ib.r(0), ib.imm(0), ib.imm(1)], dst=ib.r(2))
-	ib.emit_ret(ib.r(2))
+    # alloc a shape heap of size 2, and store it in r(0)
+    ib.emit_call("vm.builtin.alloc_shape_heap", args=[ib.imm(2)], dst=ib.r(0))
+    # get the shape of tensor x, and store the ShapeTuple to r(1)
+    ib.emit_call("vm.builtin.shape_of", args=[x], dst=ib.r(1))
+    # store the shape of x to index 0 and index 1 of the shape heap
+    # shape_heap[0] = 32, shape_heap[1] = 16
+    ib.emit_call("vm.builtin.store_shape", args=[ib.r(1), ib.r(0), ib.imm(0), ib.imm(1)])
+    # construct a ShapeTuple from the values in index 0 and index 1 of the shape heap
+    ib.emit_call("vm.builtin.load_shape", args=[ib.r(0), ib.imm(0), ib.imm(1)], dst=ib.r(2))
+    ib.emit_ret(ib.r(2))
 ```
 
-### Builtin runtime functions
-
+### Builtin runtime packed functions
+The VM runtime library is a collection of packed functions, which can be called using the `Call` instruction (so that the relax vm has a minimum instruction set). 
 [https://github.com/octoml/relax/blob/relax/src/relax/vm/builtin.cc](https://github.com/octoml/relax/blob/relax/src/relax/vm/builtin.cc)
