@@ -38,13 +38,12 @@ from tvm.script import tir as T, relax as R
 class MyIRModule:
     @T.prim_func
     def tir_exp_func(x: T.handle, y: T.handle): ## <= D2
-        n = T.var("n")
         X = T.match_buffer(x, (n,), "float32")
         Y = T.match_buffer(y, (n,), "float32")
         with T.grid(n) as i:
             Y[i] = T.exp(X[i]) 
 
-    @R.func
+    @R.function
     def relax_func(x: R.Tensor[(n, k), "f32"], w: R.Tensor[_, "f32"]):
         # n, k above are implicitly defined by the signature
         # so we will be able to refer to n, k in the later part of the program
@@ -68,7 +67,7 @@ Majority of the `relax_func` code are encapsulated in a `with R.dataflow()` cons
 
 A dataflow block can effectively be **viewed as a computational graph** embedded in the program. Note that most of the bindings variables(lv0, lv1, lv2, lv3) within the dataflow block is "local", which means they are only visible within the block. These variables can be viewed as "internal nodes" of the computational graph. We can mark a variable as output(gv0), in which case the variable will be visible in later part of the program. These output variables can be viewed as output nodes in the computational graph.
 
-Note that `R.call_packed("custom_inplace_update", gv0)` is outside of the dataflow block. Everything that is outside of a dataflow block can have side effect. So we cannot perform optimizations such as reordering these bindings according to topological order unless we do more careful analysis We expect most of the optimizations will happen at the dataflow block level. These optimizations can be done by ML engineers who are familiar with the computational graph concept. The ability to isolate and represent effectful components also provides opportunities for more advanced optimizations for the places that need them.
+Note that `R.call_packed("custom_inplace_update", gv0)` is outside of the dataflow block. Everything that is outside of a dataflow block can have side effects. So we cannot perform optimizations such as reordering these bindings according to topological order unless we do more careful analysis We expect most of the optimizations will happen at the dataflow block level. These optimizations can be done by ML engineers who are familiar with the computational graph concept. The ability to isolate and represent effectful components also provides opportunities for more advanced optimizations for the places that need them.
 
 ### D1: Shape deduction as first class computation
 
@@ -77,7 +76,7 @@ Shape deduction is essential to dynamic model workloads. Under a dynamic shape s
 ```python
 from tvm.script import relax as R
 
-@R.func
+@R.function
 def shape_example(x: R.Tensor[(n, 2, 2), "f32"]):
     with R.dataflow():
         # symbolic and static shape deduction
@@ -108,15 +107,15 @@ There a two key constructs related to symbolic shape computation:
 
 The match shape construct takes a lhs value and a pattern(of symbolic integer expressions). It have two overloaded semantics:
 
-- When lhs is a Tensor, it will match `lhs.shape` to the pattern, populates the corresponding symbolic integer variable if it occurs in the pattern for the first time, and then return a new Tensor that is same as lhs but the shape field is updated to pattern.
-- lhs can also be a Shape that directly matches to the pattern. This is useful when we want to isolate out shape functions that does not corresponds to any Tensor value.
+- When lhs is a Tensor, it will match `lhs.shape` to the pattern, populate the corresponding symbolic integer variable if it occurs in the pattern for the first time, and then return a new Tensor that is the same as lhs but the shape field is updated to pattern.
+- lhs can also be a Shape that directly matches the pattern. This is useful when we want to isolate out shape functions that do not correspond to any Tensor value.
 
 Examples
 
 ```python
 from tvm.script import relax as R
 
-@R.func
+@R.function
 def shape_example(x: R.Tensor[_, "f32"], y: R.Tensor[_, "f32"]):
     with R.dataflow():
         # the match shape defines n, m because it appears for the first time
@@ -142,9 +141,9 @@ Importantly, because shape is now part of the value happens during computation. 
 
 **Implications for pass writing**
 
-Many of the optimization passes will need to look into the shape information. Now that many of the shape can be symbolic `(n, 4)`, the most ideal optimization passes will need to generalize a bit to leverage the symbolic information. For example, in the above programs, we know that all the `n` corresponds to the same value. This kind of constraints is super useful. Additionally, thanks to the symbolic integer in the arith module, we can reuse the mechanism of proves to check equivalence and deduction of symbolic expressions(e.g. prove(n*4 == n* 4)). 
+Many of the optimization passes will need to look into the shape information. Now that many of the shape can be symbolic `(n, 4)`, the most ideal optimization passes will need to generalize a bit to leverage the symbolic information. For example, in the above programs, we know that all the `n` corresponds to the same value. This kind of constraint is super useful. Additionally, thanks to the symbolic integer in the arith module, we can reuse the mechanism of proves to check equivalence and deduction of symbolic expressions(e.g. prove(n*4 == n* 4)). 
 
-Because symbolic integer(tir.PrimExpr) eagerly constant fold, when the input is static shape, the result of computations should be folded eagerly to constant integer as well, preserving the properties we need for static shape dependent optimizations.
+Because symbolic integer(`tir.PrimExpr`) eagerly constant fold, when the input is static shape, the result of computations should be folded eagerly to constant integer as well, preserving the properties we need for static shape dependent optimizations.
 
 Because we can now represent a mixed symbolic static shape in a tuple `(n, 4)`, we can try to take benefit of the static information for additional optimizations.
 
@@ -204,15 +203,15 @@ This would also allow future iterations of `call_dps` without changing the IR it
 
 **Implications for Integration**
 
-D2 enables us to directly embed lower level abstractions into the high level abstractions(R.func). This unlocks a lot of opportunities, including, but not limited to:
+D2 enables us to directly embed lower level abstractions into the high level abstractions(R.function). This unlocks a lot of opportunities, including, but not limited to:
 
 - Incrementally lower different parts of the program using different strategies.
 - Allow automation to take a call_dps to tir, perform optimization and rewrite into multiple call_dps note that informs layout rewriting decisions to the high-level.
-- Bring BYOC flow as natural part of transformation(by transforming part of the graph into call of opaque packed functions).
+- Bring BYOC flow as a natural part of transformation(by transforming part of the graph into call of opaque packed functions).
 
 **D2b: Packed function calls**
 
-We use `R.call_packed` to indicate  a call to a packed function. From the ast's point of view we do not need to introduce an additional call node, instead we can introduce an ExternFunc construct that represent a packedfunc where we can call into.
+We use `R.call_packed` to indicate a call to a packed function. From the ast's point of view we do not need to introduce an additional call node, instead we can introduce an ExternFunc construct that represents a packedfunc where we can call into.
 
 ```python
 Call(op=ExternFunc("my_packed_func"), *args)
@@ -250,7 +249,7 @@ We still encourage most of the code to follow the strongly typed version, and wi
 ```python
 from tvm.script import relax as R
 
-@R.func
+@R.function
 def fn(x: R.Tensor[(n, m), "f32"]):
     y: R.Tensor[(n, m), "f32"] = x + 1  
     return y
@@ -261,7 +260,7 @@ The above syntax may not pass pylint check because n and m are undefined variabl
 ```python
 from tvm.script import relax as R
 
-@R.func
+@R.function
 def fn(x: R.Tensor["(n, m)", "f32"]):
     n, m = R.shape_vars("n", "m")
     y: R.Tensor[(n, m), "f32"] = x + 1  
