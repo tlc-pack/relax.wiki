@@ -1,6 +1,6 @@
 # EmitTE Staging Integration
 
-**Authors(alphabetical): [@altanh](https://github.com/altanh), [@junrushao1994](https://github.com/junrushao1994), [@tqchen](https://github.com/tqchen), [@YuchenJin](https://github.com/YuchenJin), [@ZihengJiang](https://github.com/ZihengJiang)**
+**Authors(alphabetical): [@altanh](https://github.com/altanh), [@hypercubestart](https://github.com/hypercubestart), [@junrushao1994](https://github.com/junrushao1994), [@tqchen](https://github.com/tqchen), [@YuchenJin](https://github.com/YuchenJin), [@ZihengJiang](https://github.com/ZihengJiang)**
 
 This doc is a sketch engineering plan for the TE integration with Relax. Relax brings support of directly embedding TIR functions through `call_dps`. However, it is still hard to manually construct TIR functions through TVMScript. 
 
