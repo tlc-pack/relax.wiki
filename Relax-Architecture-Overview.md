@@ -52,7 +52,7 @@ class MyIRModule:
             lv1: R.Tensor[(n, m), "f32"] = R.dot(x, lv0)
             lv2: R.Tensor[(n * m,), "f32"] = R.flatten(lv1) ## <= D1
             lv3: R.Shape = (n * m,)  ## <= D1 
-            gv0: R.Tensor[lv2, "f32"] = R.call_dps(lv2, tir_exp_func, [lv3])   ## <= D2
+            gv0: R.Tensor[lv2, "f32"] = R.call_tir(lv2, tir_exp_func, [lv3])   ## <= D2
             R.outputs(gv0)
 
         R.call_packed("custom_inplace_update", gv0)  ## <= D0, D2
@@ -85,7 +85,7 @@ def shape_example(x: R.Tensor[(n, 2, 2), "f32"]):
         lv2: R.Shape = (n * 4,)
         # external opaque shape function
         lv3: R.Shape = R.call_packed("myshape_func", lv2)
-        lv4: R.Tensor[lv3, "f32"] = R.call_dps(lv3, "custom_func", [lv1]) 
+        lv4: R.Tensor[lv3, "f32"] = R.call_tir(lv3, "custom_func", [lv1]) 
         # data dependent case
         lv5: R.Tensor[_, "f32"] = R.unique(lv4)
         # re-match shape
@@ -166,21 +166,21 @@ void func(int x, int *result) {
 
 dps style means mutation(of output) in nature. We need a way to bridge the calls into the high-level (pure) dataflow land, so that we can perform computational graph style rewriting on a sequence of tir calls.
 
-**D2a: call_dps** 
+**D2a: call_tir** 
 
-`call_dps` is an intrinsic that bridges the gap.
+`call_tir` is an intrinsic that bridges the gap. The name means "calling a TIR convention".
 
 ```python
-def call_dps(output_shape: Shape, lowlevel_func: Expr, inputs: Tuple[Expr]) -> Expr:
+def call_tir(output_shape: Shape, lowlevel_func: Expr, inputs: Tuple[Expr]) -> Expr:
     """Example code to demonstrate the semantics of call dps"""
     out_tensor = alloc_tensor(output_shape, current_expr.dtype)
     lowlevel_func(*inputs, out_tensor)
     return out_tensor
 ```
 
-call dps takes in the output shape, lowlevel_func(can be packed func, tir PrimFunc) and a tuple of inputs. The semantics of call_dps can be demonstrated by the above code. Notably, when we lower `call_dps`, we do not need to choose separate output tensor allocations. The compiler can choose to create a memory plan of the intermdiate tensors and tie things together for effective reuse.
+call_tir takes in the output shape, lowlevel_func(can be packed func, tir PrimFunc) and a tuple of inputs. The semantics of call_tir can be demonstrated by the above code. Notably, when we lower `call_tir`, we do not need to choose separate output tensor allocations. The compiler can choose to create a memory plan of the intermdiate tensors and tie things together for effective reuse.
 
-Notably, the `output_shape` parameter to call_dps intrinsic can be an opaque shape value, a symbolic integer tuple or a constant shape.
+Notably, the `output_shape` parameter to call_tir intrinsic can be an opaque shape value, a symbolic integer tuple or a constant shape.
 
 The `lowlevel_func` can be any function with the signature 
 
@@ -193,10 +193,10 @@ The two most common cases include: (1) A TIR function (2) An opaque packed func
 CallDPS can be implemented as a special intrinsic(Op) to minimize the impact to the IR changes(instead of a standalone IR node). From the AST point of view, this becomes:
 
 ```python
-Call(op=Op::Get("relax.call_dps"), shape, level_func, inputs)
+Call(op=Op::Get("relax.call_tir"), shape, lowlevel_func, inputs)
 ```
 
-This would also allow future iterations of `call_dps` without changing the IR itself, which might be needed at certain time point:
+This would also allow future iterations of `call_tir` without changing the IR itself, which might be needed at certain time point:
 
 - Enable sequence of multiple mutations on the same array(in the case of concat related ops)
 - Enable passing symbolic shape hints to a fused op.
@@ -206,7 +206,7 @@ This would also allow future iterations of `call_dps` without changing the IR it
 D2 enables us to directly embed lower level abstractions into the high level abstractions(R.function). This unlocks a lot of opportunities, including, but not limited to:
 
 - Incrementally lower different parts of the program using different strategies.
-- Allow automation to take a call_dps to tir, perform optimization and rewrite into multiple call_dps note that informs layout rewriting decisions to the high-level.
+- Allow automation to take a call_tir to tir, perform optimization and rewrite into multiple call_tir note that informs layout rewriting decisions to the high-level.
 - Bring BYOC flow as a natural part of transformation(by transforming part of the graph into call of opaque packed functions).
 
 **D2b: Packed function calls**
@@ -217,16 +217,16 @@ We use `R.call_packed` to indicate a call to a packed function. From the ast's p
 Call(op=ExternFunc("my_packed_func"), *args)
 ```
 
-`R.call_packed` only served as a syntax sugar to represent the above AST node. This allows us to unify all the calls. Notably, it also allows us to mix packed function and call_dps when necessary.
+`R.call_packed` only served as a syntax sugar to represent the above AST node. This allows us to unify all the calls. Notably, it also allows us to mix packed function and call_tir when necessary.
 
 ```python
-lv4: R.Tensor[lv3, "f32"] = R.call_dps(lv3, "custom_func", [lv1]) 
+lv4: R.Tensor[lv3, "f32"] = R.call_tir(lv3, "custom_func", [lv1]) 
 ```
 
 corresponds to the following AST.
 
 ```python
-Call(op=Op::Get("relax.call_dps"), shape, ExternFunc("my_packed_func"), [lv1])
+Call(op=Op::Get("relax.call_tir"), shape, ExternFunc("my_packed_func"), [lv1])
 ```
 
 CallDPS on external packed functions can be useful when we want to directly integrate low level libraries(such as cudnn) into the high level without invoking memory allocation.
