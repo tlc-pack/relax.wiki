@@ -2,7 +2,7 @@
 
 **Authors(alphabetical): [@altanh](https://github.com/altanh), [@hypercubestart](https://github.com/hypercubestart), [@junrushao1994](https://github.com/junrushao1994), [@tqchen](https://github.com/tqchen), [@YuchenJin](https://github.com/YuchenJin), [@ZihengJiang](https://github.com/ZihengJiang)**
 
-This doc is a sketch engineering plan for the TE integration with Relax. Relax brings support of directly embedding TIR functions through `call_dps`. However, it is still hard to manually construct TIR functions through TVMScript. 
+This doc is a sketch engineering plan for the TE integration with Relax. Relax brings support of directly embedding TIR functions through `call_tir`. However, it is still hard to manually construct TIR functions through TVMScript. 
 
 TE(tensor expression) is a DSL that we traditionally use to construct a lot of the operators. While we are moving towards TIR for scheduling, te is still very useful to serve as a concise staging API to create TIR functions.
 
@@ -48,7 +48,7 @@ a : rx.Expr = bb.emit(x + 1)
 # requires a.shape to be a known ShapeExpr, otherwise match shape is needed here
 A : te.Tensor= rx.te_tensor(a)
 # construct a te expression via arbitrary topi/te calls
-# This will create the prim_func that is related to te, and add a call_dps to it
+# This will create the prim_func that is related to te, and add a call_tir to it
 b : rx.Expr = bb.emit(te.compute((n, m), lambda x, y: A[x, y] * 2, name="B"))
 
 # light weight decorator style that does automatic conversion
@@ -67,7 +67,7 @@ The key items are:
 
 - D0: Allow wrap an relax Expr with known symbolic shape as a `te.Tensor`
 - D1: Reuse te based libraries to create operator impls
-- D2: Upon emit, call `create_prim_func` to create the tir function, generate a `call_dps` to the tir function.
+- D2: Upon emit, call `create_prim_func` to create the tir function, generate a `call_tir` to the tir function.
 
 ## How to implement
 
@@ -78,9 +78,9 @@ The estimated amount of work(~ a few hundred loc)
     - RXPlaceholder have a value field, corresponding to the `input: rx.Expr`
 - `rx.te_tensor` returns a `te.Tensor` whose op field is RXPlaceholder
 - When we do emit(te.Tensor)
-    - Do a DFS to find all leaf nodes(should all be RXPlaceholder), collect them as args, also collect the list of `rx.Expr` (as an argument to pass to `call_dps`)
+    - Do a DFS to find all leaf nodes(should all be RXPlaceholder), collect them as args, also collect the list of `rx.Expr` (as an argument to pass to `call_tir`)
     - Create the prim_func via `create_prim_func`
-    - Create a `call_dps` node to the created prim_func, using the arguments collected in the first step
+    - Create a `call_tir` node to the created prim_func, using the arguments collected in the first step
 
 ## Dynamic shape case
 
@@ -93,7 +93,7 @@ A : te.Tensor= rx.te_tensor(a)
 B = bb.emit(te.compute([n, 2*floordiv(m, 2)], lambda i, j: A[i, j] + 1))
 ```
 
-If we simply follow the above algorithm, the generated call dps can be shown as follows:
+If we simply follow the above algorithm, the generated call_tir can be shown as follows:
 
 ```python
 @T.func
@@ -106,14 +106,14 @@ def ewise_fun(A, B):
         B[i, j] = A[i, j] * 2.0
 
 x : rx.Var = rx.var("x", shape=[n, 2 * 2*floordiv(m, 2)])
-B = bb.call_dps([n, 2 * 2*floordiv(m, 2)], ewise_func, [x])
+B = bb.call_tir([n, 2 * 2*floordiv(m, 2)], ewise_func, [x])
 ```
 
 The main problem of the above code is that symbolic variable `m` in `2*floordiv(m, 2)` is not defined in `ewise_fun`. This is because match_buffer only defines the variable if it is a plain variable `n`, but not an expression `2*floordiv(m, 2)`. Note that we can certainly enhance match's behavior to support some complicated patterns like `m*2` which is desirable sometimes. However, a complicated pattern like `2*floordiv(m, 2)` would require us to know  `m` in the beginning of the function
 
 One solution is to apply match shape to create a new symbolic var `z` that matches to `2*floordiv(m, 2)`. This would results in loss of information for tir(that the shape is multiple of 2).
 
-We can enhance the generated tir and `call_dps`, to generate the following code instead
+We can enhance the generated tir and `call_tir`, to generate the following code instead
 
 ```python
 @T.func
@@ -125,13 +125,13 @@ def ewise_fun(A, B, m: T.int64):
         B[i, j] = A[i, j] * 2.0
 
 x : rx.Var = rx.var("x", shape=[n, 2*floordiv(m, 2)])
-B = bb.call_dps([n, 2*floordiv(m, 2)], ewise_func, [x], ShapeExpr([m]))
+B = bb.call_tir([n, 2*floordiv(m, 2)], ewise_func, [x], ShapeExpr([m]))
 ```
 
-Note that packed_func and tir function already allows passing additional integer parameters. Passing the symbolic var `m` in would effectively provide the needed information. Additionally, we will need to find a way to pass that from the caller side(`call_dps`). We can use an enhanced `call_dps` convention(as follows, by adding symbolic_int_shape) by also allowings a ShapeExpr that indicates the symbolic integer values to unpack and call into the function. 
+Note that packed_func and tir function already allows passing additional integer parameters. Passing the symbolic var `m` in would effectively provide the needed information. Additionally, we will need to find a way to pass that from the caller side(`call_tir`). We can use an enhanced `call_tir` convention(as follows, by adding symbolic_int_shape) by also allowing a ShapeExpr that indicates the symbolic integer values to unpack and call into the function. 
 
 ```python
-def call_dps(shape, lowlevel_func, inputs, symbolic_var_tuple):
+def call_tir(shape, lowlevel_func, inputs, symbolic_var_tuple):
     out = alloc_tensor(shape)
     lowlevel_func(*inputs, out, *symbolic_var_tuple)
     return out
