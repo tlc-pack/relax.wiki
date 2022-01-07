@@ -13,7 +13,7 @@ The following key goals are considered when designing shape computation in relax
 ```python
 from tvm.script import relax as R
 
-@R.func
+@R.function
 def shape_example(x: R.Tensor[(n, m, 2), "f32"]):
     with R.dataflow():
         # symbolic and static shape deduction
@@ -75,7 +75,7 @@ For an Expr `x`, `x.shape_` can contain the following values:
 ```python
 from tvm.script import relax as R
 
-@R.func
+@R.function
 def shape_example(x: R.Tensor[(n, 2, 2), "f32"]):
     with R.dataflow():
         # V0: symbolic and static shape deduction
@@ -84,7 +84,7 @@ def shape_example(x: R.Tensor[(n, 2, 2), "f32"]):
 	lv2: R.Shape = (n * 4,)
 	# V1: external opaque shape function
 	lv3: R.Shape = R.call_packed("myshape_func", lv2)
-	lv4: R.Tensor[lv3, "f32"] = R.call_dps(lv3, "custom_func", [lv1]) 
+	lv4: R.Tensor[lv3, "f32"] = R.call_tir(lv3, "custom_func", [lv1]) 
 	# V2: data dependent case
 	lv5: R.Tensor[_, "f32"] = R.unique(lv4)
 	# re-match shape
@@ -118,7 +118,7 @@ The first thing we need to build is a safety net computation when no shape compu
 ```python
 from tvm.script import relax as R
 
-@R.func
+@R.function
 def shape_example(x: R.Tensor[_, _]):
     with R.dataflow():
         # computation without shape
@@ -220,7 +220,7 @@ With a clear safety net, we can leverage advanced rewriting to be able to enhanc
 ```python
 from tvm.script import relax as R
 
-@R.func
+@R.function
 def before(x: R.Tensor[_, _], y: R.Tensor[(m, n), "f32"]):
     with R.dataflow():
 	# computation without shape
@@ -229,7 +229,7 @@ def before(x: R.Tensor[_, _], y: R.Tensor[(m, n), "f32"]):
 	R.outputs(gv0)
     return gv0
 
-@R.func
+@R.function
 def after(x: R.Tensor[(m, n), "f32"], y: R.Tensor[(m, n), "f32"]):
     with R.dataflow():
 	# computation without shape
