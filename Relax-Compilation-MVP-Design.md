@@ -25,34 +25,34 @@ class MyIRModule:
 	Y = T.match_buffer(y, (n1, m1))
 	with T.block(n1, m1) as i, j:
 	    Y[i, j] = T.exp(X[i, j])
-    @R.func
+    @R.function
     def myfunc(x: Tensor[(n, m)]):
         with R.dataflow():
-	    lv0: Tensor[(n, m)] = R.call_dps((n, m), tirexp, [x])
-	    gv0: Tensor[(m*n,)] = R.call_dps((m*n,), "flatten", [lv0])
+	    lv0: Tensor[(n, m)] = R.call_tir((n, m), tirexp, [x])
+	    gv0: Tensor[(m*n,)] = R.call_tir((m*n,), "flatten", [lv0])
 	    R.outputs(gv0)
 
         return gv0
 ```
 
-We introduced a new intrinsic `relax.call_dps` in relax, and use it to construct program. This `CallDPS` form program has the following properties:
+We introduced a new intrinsic `relax.call_tir` in relax, and use it to construct program. This `CallTIR` form program has the following properties:
 - No side effect
 - With shape annotation
-- Core expression: `call_dps(output_shape, func, [arg0, arg1, ...]) -> Expr`
-    - This means that we take a function that is DPS (destination passing style), e.g., `mylog(in, out)`, and wrap it with a `call_dps` function, `call_dps(out_shape, mylog, in)` will return the output
+- Core expression: `call_tir(output_shape, func, [arg0, arg1, ...]) -> Expr`
+    - This means that we take a function that is in TIR calling convention (destination passing style), e.g., `mylog(in, out)`, and wrap it with a `call_tir` function, `call_tir(out_shape, mylog, in)` will return the output
     - `func`  can be a TIR function or a packed function
 
-For a more detailed introduction of `CallDPS`, please refer to [Relax Architecture Overview](https://github.com/octoml/relax/wiki/Relax-Architecture-Overview).
+For a more detailed introduction of `CallTIR`, please refer to [Relax Architecture Overview](https://github.com/octoml/relax/wiki/Relax-Architecture-Overview).
 
 ## Challenges of lowering this program to VM instructions
 
-- C0: Every `call_dps` needs to be lowered (relax VM only supports `call` instruction to call a packed function directly)
+- C0: Every `call_tir` needs to be lowered (relax VM only supports `call` instruction to call a packed function directly)
     → We need to insert explicit output memory allocation with memory planning
     
 - C1: The symbolic shape `n` and `m` are not something that the runtime can represent (the relax VM only supports `NDArray` and `ShapeTuple` runtime data structures)
     → We need to use the heap in the VM to do shape calculations
 
-## First, to address C0, we lower `call_dps` to explicit memory allocation form
+## First, to address C0, we lower `call_tir` to explicit memory allocation form
 
 An explicit memory form program has the following properties:
 
@@ -81,9 +81,9 @@ Since `alloc_storage` and `alloc_tensor` contain integer or dtype as their argum
 ```python
 from tvm.script import tir as T, relax as R
 
-# Program after call_dps lowering
+# Program after call_tir lowering
 
-@R.func
+@R.function
 def myfunc(x):
     # has side effect, so it's now in a BindingBlock instead of a DataflowBlock
     n, m = R.match_shape(x.shape)
@@ -124,7 +124,7 @@ from tvm.script import tir as T, relax as R
 
 # Program after shape lowering
 
-@R.func
+@R.function
 def myfunc(x):
     shape_heap = relax.call_packed("vm.builtin.alloc_shape_heap", size=k) 
     relax.vm.builtin.store_shape(x.shape, shape_heap, 0, 1)
