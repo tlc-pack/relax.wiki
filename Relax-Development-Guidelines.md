@@ -41,15 +41,17 @@ Specifically, our safety net bypasses the destination passing style, and directl
 
 **C5. Summarize possible improvements on the foundation:** While it is hard to be perfect in the very beginning, it is important to summarize, articulate, and discuss solutions when we find places for improvement or fix in R0.
 
-**C6. Find a common pattern(lesson), add it to this list:** If we find other common patterns/lessons that we can learn from, add them to this list.
+**C6. Global packed function registration:** Preference: `set_body_method<>` > `set_body_typed` > `set_body`. Only use `set_body` when the function accepts variable-length arguments because it's hard to reason about and document, as well as requiring extra code in both Python and C++.
+
+**C7. Find a common pattern(lesson), add it to this list:** If we find other common patterns/lessons that we can learn from, add them to this list.
 
 ## Development Phases
 
-This doc outlines recommended development phases. Note that some of the phases can happen concurrently as long as they are clearly communicated. Given we are still exploring, we also want to be as flexible when possible while drive common anchor points. We relies on issue tracker(discussion tracking), wiki page(design docs) and discord(community discussions). 
+This doc outlines recommended development phases. Note that some of the phases can happen concurrently as long as they are clearly communicated. Given we are still exploring, we also want to be as flexible as possible while driving common anchor points. We relies on issue tracker(discussion tracking), wiki page(design docs) and discord(community discussions). 
 
 **Discuss:** During this phase, a proposal prefixed with [DISCUSS] can be submitted as an issue to the [issues page](https://github.com/tlc-pack/relax/issues). The author can send the issue link to the discord channel or add it to the online development meeting agenda to engage community discussion.
 
-**Design doc** After reaching broad discussion and consensus, the issue can be closed and developers are encouraged to write a design doc on the [wiki page](https://github.com/tlc-pack/relax/wiki). Everyone who contributed to the design are added co-authors(alphabetically). 
+**Design doc** After reaching broad discussion and consensus, the issue can be closed and developers are encouraged to write a design doc on the [wiki page](https://github.com/tlc-pack/relax/wiki). Everyone who contributed to the design is added co-authors(alphabetically). 
 
 **Tracking** Open up issues with milestones of focused task items, working items can be more fine-grained to encourage focused deliverables.
 
