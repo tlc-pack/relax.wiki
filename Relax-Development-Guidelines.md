@@ -41,7 +41,7 @@ Specifically, our safety net bypasses the destination passing style, and directl
 
 **C5. Summarize possible improvements on the foundation:** While it is hard to be perfect in the very beginning, it is important to summarize, articulate, and discuss solutions when we find places for improvement or fix in R0.
 
-**C6. Global packed function registration:** Preference: `set_body_method<>` > `set_body_typed` > `set_body`. Only use `set_body` when the function accepts variable-length arguments because it's hard to reason about and document, as well as requiring extra code in both Python and C++.
+**C6. Global packed function registration:** `set_body_method<>`, `set_body_typed`, and `set_body` can all be used to do global function registration. Use whichever is shorter and more succinct. Typically, only use `set_body` when the function accepts variable-length arguments because it's hard to reason about and document, as well as requiring extra code in both Python and C++.
 
 **C7. Find a common pattern(lesson), add it to this list:** If we find other common patterns/lessons that we can learn from, add them to this list.
 
