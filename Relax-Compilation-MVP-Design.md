@@ -38,9 +38,11 @@ class MyIRModule:
 We introduced a new intrinsic `relax.call_tir` in relax, and use it to construct program. This `CallTIR` form program has the following properties:
 - No side effect
 - With shape annotation
-- Core expression: `call_tir(output_shape, func, [arg0, arg1, ...]) -> Expr`
+- Core expression: `call_tir(output_shape, func, [arg0, arg1, ...], Optional<shape_expr>) -> Expr`
     - This means that we take a function that is in TIR calling convention (destination passing style), e.g., `mylog(in, out)`, and wrap it with a `call_tir` function, `call_tir(out_shape, mylog, in)` will return the output
     - `func`  can be a TIR function or a packed function
+    - `shape_expr` is an optional argument to pass integers as arguments. For more [info](https://github.com/tlc-pack/relax/wiki/EmitTE-Staging-Integration#dynamic-shape-case)
+    - `output_shape` can be a ShapeExpr or a Tuple of ShapeExpr
 
 For a more detailed introduction of `CallTIR`, please refer to [Relax Architecture Overview](https://github.com/octoml/relax/wiki/Relax-Architecture-Overview).
 
