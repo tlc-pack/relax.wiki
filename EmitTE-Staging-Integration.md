@@ -69,19 +69,6 @@ The key items are:
 - D1: Reuse te based libraries to create operator impls
 - D2: Upon emit, call `create_prim_func` to create the tir function, generate a `call_tir` to the tir function.
 
-## How to implement
-
-The estimated amount of work(~ a few hundred loc)
-
-- Subclass [https://github.com/apache/tvm/blob/main/include/tvm/te/operation.h#L57](https://github.com/apache/tvm/blob/main/include/tvm/te/operation.h#L57) to create a RXPlaceholder, which contains an additional field that refers to the relax expression(this allows us to trace back the relax expr during emit).
-    - Require the input.shape to be known ShapeExpr for now
-    - RXPlaceholder have a value field, corresponding to the `input: rx.Expr`
-- `rx.te_tensor` returns a `te.Tensor` whose op field is RXPlaceholder
-- When we do emit(te.Tensor)
-    - Do a DFS to find all leaf nodes(should all be RXPlaceholder), collect them as args, also collect the list of `rx.Expr` (as an argument to pass to `call_tir`)
-    - Create the prim_func via `create_prim_func`
-    - Create a `call_tir` node to the created prim_func, using the arguments collected in the first step
-
 ## Dynamic shape case
 
 In order to support this type of DSL properly, there are some special considerations for dynamic shapes. See the following example:
@@ -113,7 +100,7 @@ The main problem of the above code is that symbolic variable `m` in `2*floordiv(
 
 One solution is to apply match shape to create a new symbolic var `z` that matches to `2*floordiv(m, 2)`. This would results in loss of information for tir(that the shape is multiple of 2).
 
-We can enhance the generated tir and `call_tir`, to generate the following code instead
+Instead, we enhance the generated tir and `call_tir`, to generate the following code instead
 
 ```python
 @T.func
@@ -128,7 +115,7 @@ x : rx.Var = rx.var("x", shape=[n, 2*floordiv(m, 2)])
 B = bb.call_tir([n, 2*floordiv(m, 2)], ewise_func, [x], ShapeExpr([m]))
 ```
 
-Note that packed_func and tir function already allows passing additional integer parameters. Passing the symbolic var `m` in would effectively provide the needed information. Additionally, we will need to find a way to pass that from the caller side(`call_tir`). We can use an enhanced `call_tir` convention(as follows, by adding symbolic_int_shape) by also allowing a ShapeExpr that indicates the symbolic integer values to unpack and call into the function. 
+We first infer unbound TIR variables such as `m` and add it as an additional parameter to the function. We use an enhanced `call_tir` convention(as follows, by adding symbolic_int_shape) by also allowing a ShapeExpr that indicates the symbolic integer values to unpack and call into the function. 
 
 ```python
 def call_tir(shape, lowlevel_func, inputs, symbolic_var_tuple):
@@ -144,9 +131,9 @@ A separate symbolic_var_tuple is needed mainly because we needed because:
 
 Note that C1 can be lifted if we eventually decide to allow further mixing of TIR/relax expr, but that would require more design considerations (see also other considerations).
 
-There are a few different ways to realize this in compilation and VM. Here is one possible approach:
+There are a few different ways to realize this in compilation and VM. The approach currently in use is
 
-- Introduce an args unpack convention to registers, this would mean we unpack r1 (when it is a ShapeTuple or Array) before passing into the packed fn.
+- Introduce an args unpack convention to registers, this would mean we unpack r1 (when it is a ShapeTuple or Array) before passing into the packed fn, see (`vm.call_tir_dyn`).
 
 ```python
 r1 = [2, 4]
