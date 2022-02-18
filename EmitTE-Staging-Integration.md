@@ -133,7 +133,7 @@ Note that C1 can be lifted if we eventually decide to allow further mixing of TI
 
 There are a few different ways to realize this in compilation and VM. The approach currently in use is
 
-- Introduce an args unpack convention to registers, this would mean we unpack r1 (when it is a ShapeTuple or Array) before passing into the packed fn, see (`vm.call_tir_dyn`).
+- Introduce an args unpack convention to registers, this would mean we unpack r1 (when it is a ShapeTuple or Array) before passing into the packed fn. We solve this by introducing a runtime intrinsic (see `vm.call_tir_dyn`).
 
 ```python
 r1 = [2, 4]
@@ -142,7 +142,7 @@ call fn, r0, *r1
 call fn, r0, 2, 4
 ```
 
-The unpacked args calling convention can be indicated by register masking and aligns with python's unpack calling conv. We can also solve it by introducing a runtime intrinsic, however this will bring additional indirection during calls.
+An alternative solution is for the unpacked args calling convention to be indicated by register masking and aligns with python's unpack calling conv.
 
 ## Other considerations
 
