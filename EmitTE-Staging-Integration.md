@@ -100,7 +100,7 @@ The main problem of the above code is that symbolic variable `m` in `2*floordiv(
 
 One solution is to apply match shape to create a new symbolic var `z` that matches to `2*floordiv(m, 2)`. This would results in loss of information for tir(that the shape is multiple of 2).
 
-Instead, we enhance the generated tir and `call_tir`, to generate the following code instead
+Instead, we enhance the generated tir and `call_tir_dyn`, to generate the following code instead
 
 ```python
 @T.func
@@ -112,13 +112,13 @@ def ewise_fun(A, B, m: T.int64):
         B[i, j] = A[i, j] * 2.0
 
 x : rx.Var = rx.var("x", shape=[n, 2*floordiv(m, 2)])
-B = bb.call_tir([n, 2*floordiv(m, 2)], ewise_func, [x], ShapeExpr([m]))
+B = bb.call_tir_dyn([n, 2*floordiv(m, 2)], ewise_func, [x], ShapeExpr([m]))
 ```
 
-We first infer unbound TIR variables such as `m` and add it as an additional parameter to the function. We use an enhanced `call_tir` convention(as follows, by adding symbolic_int_shape) by also allowing a ShapeExpr that indicates the symbolic integer values to unpack and call into the function. 
+We first infer unbound TIR variables such as `m` and add it as an additional parameter to the function. We use an enhanced `call_tir_dyn` convention(as follows, by adding symbolic_int_shape) by also allowing a ShapeExpr that indicates the symbolic integer values to unpack and call into the function. 
 
 ```python
-def call_tir(shape, lowlevel_func, inputs, symbolic_var_tuple):
+def call_tir_dyn(shape, lowlevel_func, inputs, symbolic_var_tuple):
     out = alloc_tensor(shape)
     lowlevel_func(*inputs, out, *symbolic_var_tuple)
     return out
