@@ -141,7 +141,7 @@ Importantly, because shape is now part of the value happens during computation. 
 
 **Implications for pass writing**
 
-Many of the optimization passes will need to look into the shape information. Now that many of the shape can be symbolic `(n, 4)`, the most ideal optimization passes will need to generalize a bit to leverage the symbolic information. For example, in the above programs, we know that all the `n` corresponds to the same value. This kind of constraint is super useful. Additionally, thanks to the symbolic integer in the arith module, we can reuse the mechanism of proves to check equivalence and deduction of symbolic expressions(e.g. prove(n*4 == n* 4)). 
+Many of the optimization passes will need to look into the shape information. Now that many of the shape can be symbolic `(n, 4)`, the most ideal optimization passes will need to generalize a bit to leverage the symbolic information. For example, in the above programs, we know that all the `n` corresponds to the same value. This kind of constraint is super useful. Additionally, thanks to the symbolic integer in the arith module, we can reuse the mechanism of proves to check equivalence and deduction of symbolic expressions(e.g. prove(n*4 == n*4)). 
 
 Because symbolic integer(`tir.PrimExpr`) eagerly constant fold, when the input is static shape, the result of computations should be folded eagerly to constant integer as well, preserving the properties we need for static shape dependent optimizations.
 
@@ -172,7 +172,7 @@ dps style means mutation(of output) in nature. We need a way to bridge the calls
 
 ```python
 def call_tir(output_shape: Shape, lowlevel_func: Expr, inputs: Tuple[Expr]) -> Expr:
-    """Example code to demonstrate the semantics of call dps"""
+    """Example code to demonstrate the semantics of call tir"""
     out_tensor = alloc_tensor(output_shape, current_expr.dtype)
     lowlevel_func(*inputs, out_tensor)
     return out_tensor
@@ -190,7 +190,7 @@ The two most common cases include: (1) A TIR function (2) An opaque packed func
 
 **Implementation note** 
 
-CallDPS can be implemented as a special intrinsic(Op) to minimize the impact to the IR changes(instead of a standalone IR node). From the AST point of view, this becomes:
+CallTIR can be implemented as a special intrinsic(Op) to minimize the impact to the IR changes(instead of a standalone IR node). From the AST point of view, this becomes:
 
 ```python
 Call(op=Op::Get("relax.call_tir"), shape, lowlevel_func, inputs)
@@ -229,7 +229,7 @@ corresponds to the following AST.
 Call(op=Op::Get("relax.call_tir"), shape, ExternFunc("my_packed_func"), [lv1])
 ```
 
-CallDPS on external packed functions can be useful when we want to directly integrate low level libraries(such as cudnn) into the high level without invoking memory allocation.
+CallTIR on external packed functions can be useful when we want to directly integrate low level libraries(such as cudnn) into the high level without invoking memory allocation.
 
 ## Additional Considerations
 
