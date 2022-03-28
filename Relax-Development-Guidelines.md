@@ -21,6 +21,14 @@ In certain cases where restrictions apply(e.g. EmitTE), we have a clear scope on
 While fixed rank, dynamic symbolic shape relation covers most of the use cases. Inevitably we also need to be able to cover general cases that may not fall into the category. It is important to establish a "safety net". In the case of Relax, a safety net is a general case that no shape computation is carried out. The support for no shape computation establishes a safety net that we can always fall back into. 
 Specifically, our safety net bypasses the destination passing style, and directly invokes a packed function that takes in a list of outputs and returns output objects. We should always leverage and support the safety net when we find it is impossible to do advanced symbolic deduction, instead of just error out. This is closely related to R1.
 
+## Robustness and Coverage
+
+During development of features, there are two important related concept:
+- Robustness: the code can handle what it can handle, have gracefully fallback(no-op) or error message for things that it can not handle.
+- Coverage: the code can handle many different cases in the IR(e.g. support symbolic dynamic shape case)
+
+We should always aim to develop robust code, but during execution it is totally OK to start with a limited scope(e.g. only optimize static shape while fall back to no-op for other cases) then gradually improve the coverage. It is also a good practice to plan ahead for coverage when possible while maintaining focused execution
+
 
 # CheckList
 
