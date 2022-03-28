@@ -23,7 +23,7 @@ Specifically, our safety net bypasses the destination passing style, and directl
 
 ## Robustness and Coverage
 
-During development of features, there are two important related concept:
+During development of features, there are two important related concepts:
 - Robustness: the code can handle what it can handle, have gracefully fallback(no-op) or error message for things that it can not handle.
 - Coverage: the code can handle many different cases in the IR(e.g. support symbolic dynamic shape case)
 
