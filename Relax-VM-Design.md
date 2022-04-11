@@ -12,7 +12,7 @@
     - Suppose Tensor A's shape is (m, n) at compile time, and in the relax program we want to compute (j, k) = (m+1, n+1). At runtime, A's shape will be stored in index 0 and index 1 of the shape heap via calling the vm builtin function `store_shape(A.shape)`. m+1 and n+1 will be computed by a TIR Primfunc generated in the shape lowering pass, and j and k will be stored at index 2 and 3 of the shape heap. Please refer to the shape lowering pass in [Relax Compilation MVP Design Doc](https://github.com/octoml/relax/wiki/Relax-Compilation-MVP-Design#next-to-address-c1-we-do-the-shape-lowering-via-vm-heap-manipulation) for more details.
 
 ## Instruction Set
-The Relax VM has only 2 instructions (**Call** and **Ret**), control flow instructions such as **If** will be added later.
+The Relax VM has only 4 instructions (**Call**, **Ret**, **If**, **Goto**).
 
 **Call**: call a packed function with arguments and write the output to the return register optionally.
 
@@ -23,6 +23,14 @@ The argument can be register, int immediate, or a constant.
 **Ret**: return the value in the result register.
 
   `ret <res_reg>`
+
+**If**: if the `cond` register is true, continue to execute the next instruction(true branch), otherwise increase the pc(program counter) by `false_offset` to go to the false branch.
+
+  `If <cond> false_offset`
+
+**Goto**: increase the pc(program counter) by `pc_offset`.
+
+  `Goto pc_offset`
 
 ## Architecture Overview
 
