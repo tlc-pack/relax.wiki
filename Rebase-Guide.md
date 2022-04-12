@@ -23,7 +23,7 @@ git rebase upstream/main
 After Step1, please make sure:
 1. Relax can be built successfully;
 2. All tests can pass;
-3. No lint errors: use command `sudo docker/bash.sh tlcpack/ci-lint:v0.67 ./tests/scripts/task_lint.sh`.
+3. No lint errors: use command `sudo docker/bash.sh tlcpack/ci-lint:v0.68 ./tests/scripts/task_lint.sh`.
 
 ## Step2: Use git reset and force push to update the relax branch
 ```bash
