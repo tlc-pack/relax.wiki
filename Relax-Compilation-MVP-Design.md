@@ -150,6 +150,6 @@ def myfunc(x):
 
 ## Relax Compilation and Build Workflow
 
-The four lowering passes in `vm.build(ir_mod, target)` ([https://github.com/octoml/relax/blob/relax/python/tvm/relax/vm.py#L138](https://github.com/octoml/relax/blob/relax/python/tvm/relax/vm.py#L138)) map to the multi-stage pipeline described above. 
+The [four lowering passes](https://github.com/tlc-pack/relax/blob/4329af78eb1dc4c4ff8a61d3bf39aa4034e9cb2a/python/tvm/relax/vm.py#L203-L206) in `vm.build(ir_mod, target)` map to the multi-stage pipeline described above. 
 
-After the lowering passes, `VMBuild(ir_mod, target)` calls `tvm::build` to build all TIR primfuncs in the IRModule, and uses `CodeGenVM` to visit all the relax functions in the input IRModule and generate VM executable during the visit.
+After the lowering passes, `relax.vm.build(ir_mod, target)` calls `tvm::build` to build all TIR primfuncs in the IRModule, and uses `CodeGenVM` to visit all the relax functions in the input IRModule and generate VM executable during the visit.
