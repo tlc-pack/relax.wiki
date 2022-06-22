@@ -50,7 +50,6 @@ class SeqExpr(Expr):
 
 class Function(BaseFunc):
     """represents a Relax function"""
-    name: Optional[GlobalVar]
     params: List[Var]
     body: Expr   
     ret_type: Type
