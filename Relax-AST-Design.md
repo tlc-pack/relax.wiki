@@ -117,7 +117,7 @@ class CountVarDef : public relax::ExprVisitor {
 public:
     size_t n_vardef {0};
     void VisitVarDef(const Var& var) override { ++n_vardef; };
-    void VisitExpr(const Expr& expr) override { n_vardef = 0; };
+    void VisitExpr(const Expr& expr) override { n_vardef = 0; ExprVisitor::VisitExpr(expr); };
 };
 
 // Export to Python front end.
