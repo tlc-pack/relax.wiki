@@ -60,6 +60,11 @@ class ExternFunc(BaseFunc):
 ```
 
 ### Overall structure of a Relax Function
+
+<p align="center">
+<img src="https://user-images.githubusercontent.com/38074777/176790937-8ee8fec0-8179-46cd-8195-f11672b80cf3.svg" width="350" />
+</p>
+
 - A `Function`'s body can be a `SeqExpr`.
 - A `SeqExpr` consists of a list of `BindingBlock`.
 - `DataflowBlock` is a special kind of `BindingBlock` that is identical to a pure computational graph. The bindings inside `DataflowBlock` have no side effects and no control.
@@ -100,3 +105,30 @@ Most pass writers are ML researcher and ML engineers who have no compiler or PL 
 - The `ExprMutator` has an internal `BlockBuilder` that can emit bindings to the newly created block. Why having a internal `BlockBuilder` in the `ExprMutator`?
     - BlockBuilder provides APIs for emitting bindings to a block. We can often see the cases where we want to fold several bindings into one (n → 1) or we want to rewrite a binding to multiple bindings (1 → n). Using BlockBuilder to emit bindings in the visitor can easily do both.
     - The BlockBuilder can do eager shape and type inference, so the `shape_` and `checked_type_` fields of both lhs var and rhs expr can be filled when emitting new bindings.
+
+### Hierarchy of Visitor Pattern in Relax
+
+TVM performs IR analysis and rewriting through a recursive-descent visitor pattern over the expression's abstract syntax tree. For example, to write an analysis pass for counting the number of `relax.Var` definitions within a `Relax.Function`, we can overload `relax::ExprVisitor` via `class CountVarDef : public relax::ExprVisitor`.
+
+The hierachy of the default visitor pattern is shown below. To count the number of variable defines, we only need to overload the `VisitVarDef` function:
+
+```c++
+class CountVarDef : public relax::ExprVisitor {
+public:
+    size_t n_vardef {0};
+    void VisitVarDef(const Var& var) override { ++n_vardef; };
+    void VisitExpr(const Expr& expr) override { n_vardef = 0; };
+};
+
+// Export to Python front end.
+TVM_REGISTER_GLOBAL(("relax.analysis.count_vardef")).set_body_typed([](Function f) {
+    CountVarDef counter{};
+    counter.VisitExpr(f);
+    return counter.n_vardef;
+});
+```
+
+![irvisit_hierarchy](https://user-images.githubusercontent.com/38074777/176792478-290fd3c6-2943-40bc-8172-30734b8452ee.svg)
+
+Similarly, if we want to only count the number of `DataflowVar` definitions, according to the figure, we only need to overload `VisitVarDef_(const DataflowVarNode*)` as by default (`ExprVisitor`'s implementation) `VisitVarDef` will automatically and dynamically dispatch the corresponding `VisitVarDef_` according to the variable's type (`Var` or `DataflowVar`. See also the top-left blue blocks).
+
