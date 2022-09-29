@@ -41,7 +41,7 @@ We should always aim to develop robust code, but during execution it is totally 
 * Data-dependent shape case
 * Regression test: every time we fail on an uncovered case, we add it to our unit tests
 
-**C2. Write unittest:** While it is tempting to always compile and run code, it is more efficient and effective to write unit tests for a pass alone. To do so, use TVMScript (or other means) to build the IR before your pass and the expected IR after your pass. You can then use structural equality assertion to check if the IR after your pass is structurally equivalent to expected IR. However, when it is impossible to do so, build IRs before, run the transformation, and assert key invariants. To standardize the nomenclature please use the following names when writing unit tests:
+**C2. Write unit tests:** While it is tempting to always compile and run code, it is more efficient and effective to write unit tests for a pass alone. For passes and analyses written in C++, _this will require exposing their APIs in Python_--it is generally good practice to expose functionality in Python. To implement unit tests, use TVMScript (or other means) to build the IR before your pass and the expected IR after your pass. You can then use structural equality assertion to check if the IR after your pass is structurally equivalent to expected IR. However, when it is impossible to do so, build IRs before, run the transformation, and assert key invariants. To standardize the nomenclature please use the following names when writing unit tests:
 
   * `before`: the IRModule before the pass
   * `after`: the IRModule after applying the pass
